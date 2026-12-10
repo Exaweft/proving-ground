@@ -40,7 +40,7 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="index.html">Proving Ground<span>1.0.0 · Exaweft</span></a>
+<header><div class="bar"><a class="brand" href="index.html">Proving Ground<span>1.1.0 · Exaweft</span></a>
 <nav class="top"><a href="index.html" aria-current="page">User guide</a><a href="api.html">API overview</a><a href="changelog.html">Changelog</a></nav></div></header>
 <div class="layout">
 <aside aria-label="On this page"><a href="#1-quick-start">1. Quick start</a>
@@ -55,7 +55,7 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 <a href="#10-what-has-been-tested">10. What has been tested</a>
 <a href="#11-known-limitations">11. Known limitations</a>
 <a href="#12-the-basics-sample">12. The Basics sample</a>
-<a href="#support">Support</a></aside>
+<a href="#13-support">13. Support</a></aside>
 <main>
 <h1 id="proving-ground-user-guide">Proving Ground user guide</h1>
 <p>Proving Ground lets you tune gameplay values while the game runs, keep the numbers you like as presets, and record runs so you can compare which settings played best. It works in the Editor's Play Mode and in development builds, and is off in release builds.</p>
@@ -72,6 +72,7 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 <li>What has been tested</li>
 <li>Known limitations</li>
 <li>The Basics sample</li>
+<li>Support</li>
 </ol>
 <h2 id="1-quick-start">1. Quick start</h2>
 <ol>
@@ -122,7 +123,7 @@ public class PlayerMovement : MonoBehaviour
 <li><strong>Values of its own.</strong> To tune one object apart from the others of its type, such as one of two spawners, register it with a scope name: <code>ProvingGround.Register(this, &quot;Left spawner&quot;)</code>. Objects with the same scope share values; the panel shows each scope as its own group (&quot;Spawner · Left spawner&quot;), and presets keep its values under the name, so use one that stays the same between sessions. <code>[DebugAction]</code> buttons in a scoped group run on that scope only.</li>
 <li><strong>Remembered values.</strong> When the last object with a field unregisters, its value is remembered and given to the next object that registers, such as after a scene reload. A new Play session starts afresh.</li>
 <li><strong>Any class.</strong> <code>Register</code> accepts ScriptableObjects and plain C# objects as well as components. Registration is explicit; Proving Ground never scans your scenes.</li>
-<li><strong>Assets are put back.</strong> Unity throws away changes to scene objects when Play Mode ends, but not changes to assets. So that tuning a ScriptableObject asset (an item, a building, an enemy type) never leaves it changed, Proving Ground puts each asset's tuned fields back to the values they had before it registered, once the Editor is back in Edit Mode. To keep values you like, save a preset. Fields without <code>[Tune]</code> are left as they are.</li>
+<li><strong>Assets are put back.</strong> Unity throws away changes to scene objects when Play Mode ends, but not changes to assets. So that tuning a ScriptableObject asset (an item, a building, an enemy type) never leaves it changed, Proving Ground puts each asset's tuned fields back to the values they had before it registered, once the Editor is back in Edit Mode. If scripts recompile while you play, the assets go back at that point instead. To keep values you like, save a preset. Fields without <code>[Tune]</code> are left as they are.</li>
 <li><strong>Values your game copies.</strong> Proving Ground changes the field. If your game copies the field somewhere else once, such as into a private variable in <code>Awake</code> or into a physics component at start-up, changing the field does nothing until the game reads it again. Tune the field the game reads while playing, or reapply the value when it changes (see <code>ValueChanged</code> below).</li>
 </ul>
 <h3 id="values-inside-a-struct-or-class">Values inside a struct or class</h3>
@@ -190,6 +191,22 @@ ProvingGround.Panel.Open();</code></pre>
 <pre><code class="language-csharp">ProvingGround.Panel.DefaultPlacement = PanelPlacement.Right;
 ProvingGround.DiagnosticsPanel.DefaultPlacement = DiagnosticsPlacement.Right;  // F2 beside F1, both on the right</code></pre>
 <p>A default applies until someone picks a placement with the panel's buttons (or you set <code>Placement</code>); the pick is remembered and wins from then on. <code>ForgetPlacement()</code> returns a panel to its default. The F2 panel's own buttons are <strong>Auto</strong> (opposite the F1 panel, the default), <strong>Left</strong> and <strong>Right</strong>. When both panels are docked on the same side and open, F2 sits beside F1 instead of on top of it.</p>
+<p><strong>Narrow windows.</strong> Docked panels never cover each other. When the window is too narrow for both at full width, F2 gets narrower, down to the 240 units where its text stays readable. In a narrower window still (under 580 pixels at size 1), F2 hides and F1 says so in its footer. F1 never changes size, because it holds the controls. F2 stays open and comes back by itself when the window is wide enough; to see only diagnostics, close F1. The panels follow the window as it is resized, and the panel you open or click is drawn on top, so a floating F1 over a docked F2 can always be reached.</p>
+<p><strong>Keeping your game clear of the panels.</strong> <code>ProvingGround.DockedLeftPixels</code> and <code>DockedRightPixels</code> are the screen pixels covered along each edge by the open, docked panels, and <code>ProvingGround.DockedAreaChanged</code> is raised when either changes: a panel opens or closes, a placement or the panel size changes, or the window is resized. It is never raised every frame. A game with its HUD at a screen edge can fit its view between them, for example:</p>
+<pre><code class="language-csharp">void OnEnable()
+{
+    ProvingGround.DockedAreaChanged += FitView;
+    FitView();
+}
+
+void OnDisable() =&gt; ProvingGround.DockedAreaChanged -= FitView;
+
+void FitView()
+{
+    float left = ProvingGround.DockedLeftPixels, right = ProvingGround.DockedRightPixels;
+    gameCamera.pixelRect = new Rect(left, 0, Screen.width - left - right, Screen.height);
+}</code></pre>
+<p>A floating F1, an F2 hidden for lack of space and the run comparison screen cover nothing here, and both values are 0 while Proving Ground is off. Handlers are cleared at the start of each Play session, so subscribe in <code>OnEnable</code>.</p>
 <p>The panels are UI Toolkit, and Unity always draws <code>OnGUI</code> (IMGUI) on top of UI Toolkit, so a game's own <code>OnGUI</code> text shows through them. Skip it while a panel is open if it gets in the way, for example <code>if (ProvingGround.DiagnosticsPanel.IsComparisonOpen) return;</code> at the start of <code>OnGUI</code>.</p>
 <p>The hotkey works with the Input System package and with the legacy Input Manager. Function keys stay live while typing; other hotkeys are ignored then so they can be typed. Esc ends typing in a panel box.</p>
 <p>The panel draws on its own UI Toolkit panel settings above the game's UI, with no style sheets or fonts of its own (it uses Unity's built-in runtime font), so it doesn't affect the game's UI. Nothing is built until the panel is first opened.</p>
@@ -221,8 +238,8 @@ lap.Dispose();</code></pre>
 ProvingGround.Runs.Start(&quot;Fast&quot;, preset: &quot;Fast&quot;);     // load a preset first, so the run starts with exactly its values
 ProvingGround.Runs.End(&quot;player destroyed&quot;);           // the outcome, saved with the record</code></pre>
 <ul>
-<li><strong>Starting a run.</strong> From code as above; from the F2 panel (type a label in the Run section and press <strong>Start run</strong> or Enter); or on every scene load, with <code>ProvingGround.Runs.AutoStartOnSceneLoad = true</code> (set it in <code>Awake</code>; the run is labelled with the scene's name). Starting a run ends the one before it, and the end of Play Mode (or the build quitting) ends the last one. If a preset can't be loaded, the run doesn't start and the Console says why, so a bot never records a run with the wrong settings.</li>
-<li><strong>What a record holds.</strong> Run ID, label, batch, preset (marked &quot;modified&quot; if values changed after it was loaded), how the run started and why it ended; every setting at the start and at the end; settled changes during the run (one per value, as in the log) and preset loads; counters, timers and up to 200 events from the run alone; its duration and frame rate; and the build, Unity version, platform and scene. Times are seconds since the run started. <code>Diag</code> calls don't change: while a run is going, what they record counts for the run as well as the session.</li>
+<li><strong>Starting a run.</strong> From code as above; from the F2 panel (type a label in the Run section and press <strong>Start run</strong> or Enter); or on every scene load, with <code>ProvingGround.Runs.AutoStartOnSceneLoad = true</code> (set it in <code>Awake</code>; the run is labelled with the scene's name). Starting a run ends the one before it, and the end of Play Mode (or the build quitting) ends the last one. If a preset can't be loaded in full, the run doesn't start and the Console says why, so a bot never records a run with the wrong settings.</li>
+<li><strong>What a record holds.</strong> Run ID, label, batch, preset (marked &quot;modified&quot; if values were changed through Proving Ground after it was loaded; changes your game makes to the fields directly aren't noticed, but the settings are always recorded exactly), how the run started and why it ended; every setting at the start and at the end; settled changes during the run (one per value, as in the log) and preset loads; counters, timers and up to 200 events from the run alone; its duration and frame rate; and the build, Unity version, platform and scene. Times are seconds since the run started. <code>Diag</code> calls don't change: while a run is going, what they record counts for the run as well as the session.</li>
 <li><strong>Batches.</strong> <code>Runs.BeginBatch(&quot;Jump test&quot;)</code> tags every run started until <code>Runs.EndBatch()</code>, so a bot's runs can be found together (section 7). A batch is identified by its name alone, so <strong>Latest batch</strong> selects every saved run with that name, including runs from earlier batches that used the same name. To compare one batch on its own, give each a distinct name (for example with the date or a number), or clear out or move the older run records first.</li>
 <li><strong>Comparing.</strong> In F2, press <strong>Compare runs…</strong>. Saved runs are listed newest first; click runs to select them, or press <strong>Latest batch</strong> (from code, <code>ProvingGround.DiagnosticsPanel.OpenComparison(selectLatestBatch: true)</code> opens it with the latest batch selected, which is handy at the end of a scripted batch). Selected runs are grouped by label, one column per label, showing the number of runs, duration, each counter and timer (the mean per run with the range in brackets; a counter a run never used counts as 0), frame rate and frame times, then only the settings that differ between groups (or within one, as &quot;mixed&quot;). <strong>Copy comparison</strong> copies it as aligned text. The screen's own A− and A+ change only its text size (75% to 200%, remembered, and on top of the F1 panel's size); <code>ProvingGround.DiagnosticsPanel.ComparisonTextSize</code> sets it from code. <code>RunComparison.Compare(records)</code> gives the same rows, and <code>ToText()</code> the same text.</li>
 <li><strong>Reading a comparison.</strong> It shows each group's mean and range, not run-by-run differences, and it doesn't test whether a difference is real or chance. With a handful of runs, look at the ranges: if they overlap, play more runs before deciding. To compare settings round by round (the same level seed under two presets, say), the run records have what you need: <code>ProvingGround.Runs.LoadAll()</code> gives every record, and each one's label, batch, counters and duration.</li>
@@ -232,7 +249,11 @@ ProvingGround.Runs.End(&quot;player destroyed&quot;);           // the outcome, 
 <p>Runs can be driven entirely from code: a test script plays the same round several times under each of a few presets, and the comparison shows how the presets did. The script plays the game; Proving Ground loads the presets, records each round and compares them. Proving Ground doesn't include bots or strategies; the script that plays your game is yours, because only your game knows what &quot;playing&quot; means.</p>
 <p>The Basics sample (section 12) includes <code>RunBatch</code>, a short, reusable coroutine for this. Copy it into your project:</p>
 <pre><code class="language-csharp">// Three rounds under each preset, alternating presets; each round is a run labelled with its preset.
-StartCoroutine(RunBatch.Play(&quot;Jump test&quot;, new[] { &quot;Low jump&quot;, &quot;High jump&quot; }, 3, PlayOneRound));
+IEnumerator JumpTest()
+{
+    yield return RunBatch.Play(&quot;Jump test&quot;, new[] { &quot;Low jump&quot;, &quot;High jump&quot; }, 3, PlayOneRound);
+    ProvingGround.DiagnosticsPanel.OpenComparison(selectLatestBatch: true);   // show the result
+}
 
 IEnumerator PlayOneRound(RunBatch.Round round)
 {
@@ -300,13 +321,25 @@ if (!panels &amp;&amp; Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLoc
 <p>Opening a panel while it's off logs one line saying why, once per session.</p>
 <p><strong>Playtest builds.</strong> To keep Proving Ground in a build that isn't a development build, such as one sent to testers, add <code>PROVING_GROUND_PLAYTEST</code> to that build profile's <strong>Scripting Define Symbols</strong> (Player settings, or the profile's own settings in Unity 6 Build Profiles). Make a separate profile for it so the release profile stays clean. <code>PROVING_GROUND_OFF</code> turns it off everywhere, including the Editor and development builds; it wins over the playtest define. Builds you send to testers are unsigned, like any Unity build, and some antivirus programs flag unsigned programs they haven't seen before; that applies to the build as a whole, not to Proving Ground.</p>
 <p><strong>Cost while the panels are closed.</strong> Using Proving Ground the usual way (registered values, a counter and a timer every frame), development and playtest builds allocated nothing over 600 frames with the panels closed, and release builds allocated nothing either. <code>Diag.Event</code> writes to the log, so keep events to things worth reading rather than calling it every frame.</p>
-<p><strong>Code stripping.</strong> Proving Ground finds <code>[Tune]</code> fields and <code>[DebugAction]</code> methods by reflection. In IL2CPP builds at every managed stripping level up to High, they were kept, including a <code>[DebugAction]</code> method nothing else calls. No <code>link.xml</code> is needed.</p>
+<p><strong>Code stripping.</strong> Proving Ground finds <code>[Tune]</code> fields and <code>[DebugAction]</code> methods by reflection, which Unity's code stripping can't see. Tested in Windows IL2CPP builds on Unity 6000.5 at every managed stripping level:</p>
+<ul>
+<li><strong>On components (MonoBehaviours)</strong> they are kept at every level, with no <code>link.xml</code>.</li>
+<li><strong>On plain C# classes</strong> they are kept at Minimal and Low. At Medium and High, Unity removes a <code>[Tune]</code> field your code never reads and a <code>[DebugAction]</code> method nothing else calls, so they don't appear in the panel. Mark those members with <code>[UnityEngine.Scripting.Preserve]</code>, which keeps them at every level:</li>
+</ul>
+<pre><code class="language-csharp">using Exaweft.Proving;
+using UnityEngine.Scripting;   // [Preserve]
+
+public class GameSettings
+{
+    [Preserve, Tune(&quot;Rules&quot;, 0, 10)] public float enemySpeed = 3f;
+    [Preserve, DebugAction(&quot;Rules&quot;)] private void SkipWave() { /* ... */ }
+}</code></pre>
 <p><strong>What ships.</strong> The package's runtime assembly (<code>Exaweft.Proving.dll</code>) is in every build, because game code refers to it; the Editor and test assemblies never are.</p>
 <h2 id="10-what-has-been-tested">10. What has been tested</h2>
 <div class="table"><table><thead><tr><th></th><th>Tested</th></tr></thead><tbody>
 <tr><td>Unity</td><td>6000.0.85f2 and 6000.5.9f1. Other Unity 6 releases between them are expected to work but weren't tested.</td></tr>
 <tr><td>Editor</td><td>Windows 11</td></tr>
-<tr><td>Players</td><td>Windows 64-bit standalone: Mono (6000.0 and 6000.5) and IL2CPP (6000.5, default and High stripping); development, release and playtest builds</td></tr>
+<tr><td>Players</td><td>Windows 64-bit standalone: Mono (6000.0 and 6000.5) and IL2CPP (6000.5, every managed stripping level); development, release and playtest builds</td></tr>
 <tr><td>Render pipelines</td><td>Built-in, URP and HDRP (6000.5)</td></tr>
 <tr><td>Input</td><td>The Input System package, the legacy Input Manager, and both together</td></tr>
 <tr><td>Games</td><td>Five existing projects, from a 2D platformer to a festival-management game, besides the sample</td></tr>
@@ -323,6 +356,7 @@ if (!panels &amp;&amp; Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLoc
 <li><strong>Panels draw above the game's UI Toolkit UI but below <code>OnGUI</code></strong> (IMGUI) text, which Unity always draws last.</li>
 <li><strong>Unity 6000.0</strong> logs the warning &quot;No Theme Style Sheet set to PanelSettings&quot; once when the panels first open, in the Editor and in players. The panels draw correctly; Unity 6000.5 doesn't log it.</li>
 <li><strong>Off in release builds</strong>, unless a playtest build opts in (section 9).</li>
+<li><strong>Plain C# classes in IL2CPP builds at Medium or High stripping</strong> need <code>[Preserve]</code> on members only Proving Ground uses (section 9).</li>
 </ul>
 <h2 id="12-the-basics-sample">12. The Basics sample</h2>
 <p><strong>The sample.</strong> It is in <code>Assets/ProvingGround/Samples/Basics</code>, imported with the rest of Proving Ground. Open its <code>Basics</code> scene and press Play; everything is built from plain shapes in code, and it reads no input of its own, so it works with either input system and any render pipeline.</p>
@@ -331,7 +365,7 @@ if (!panels &amp;&amp; Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLoc
 <li><strong>F1, Runner:</strong> press <strong>Run scripted batch (3 + 3)</strong>. A runner laps the ring three times under each of two presets, &quot;Basics Steady&quot; and &quot;Basics Twitchy&quot; (made the first time), using <code>RunBatch</code>, then the comparison opens with the six laps selected: Twitchy is faster but stumbles; see whether that pays. <strong>Run one lap</strong> records a lap with the current values.</li>
 <li><strong>F2:</strong> counters (laps, stumbles), a timer and events from both.</li>
 </ul>
-<h2 id="support">Support</h2>
+<h2 id="13-support">13. Support</h2>
 <p>Email <a href="mailto:support@exaweft.com">support@exaweft.com</a>. To help us answer quickly, please include:</p>
 <ul>
 <li>your Unity version and render pipeline (Built-in, URP or HDRP);</li>
@@ -339,7 +373,7 @@ if (!panels &amp;&amp; Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLoc
 <li>the full Console error with its stack trace, if there is one;</li>
 <li>the diagnostics summary: press F2, click <strong>Copy summary</strong>, and paste it into the email.</li>
 </ul>
-<footer>Proving Ground 1.0.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
+<footer>Proving Ground 1.1.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
 </main>
 </div>
 </body>

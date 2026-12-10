@@ -40,7 +40,7 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="index.html">Proving Ground<span>1.0.0 · Exaweft</span></a>
+<header><div class="bar"><a class="brand" href="index.html">Proving Ground<span>1.1.0 · Exaweft</span></a>
 <nav class="top"><a href="index.html">User guide</a><a href="api.html" aria-current="page">API overview</a><a href="changelog.html">Changelog</a></nav></div></header>
 <div class="layout">
 <aside aria-label="On this page"><a href="#entry-point-provingground">Entry point: <code>ProvingGround</code></a>
@@ -65,6 +65,7 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 <tr><td><code>Runs</code></td><td>The <code>RunRecorder</code>: run records</td></tr>
 <tr><td><code>IsEnabled</code></td><td>False in release builds (unless <code>PROVING_GROUND_PLAYTEST</code>), or everywhere with <code>PROVING_GROUND_OFF</code></td></tr>
 <tr><td><code>IsPointerOverPanels</code></td><td>True while the pointer is over either panel or the comparison</td></tr>
+<tr><td><code>DockedLeftPixels</code>, <code>DockedRightPixels</code>, <code>DockedAreaChanged</code></td><td>Screen pixels covered along each edge by the open, docked panels, and an event raised when they change, so a game can keep its view clear</td></tr>
 <tr><td><code>FreeCursorWhileOpen</code></td><td>Frees a locked or hidden cursor while a panel is open. Off by default</td></tr>
 <tr><td><code>Version</code>, <code>ProductName</code>, <code>Publisher</code>, <code>PlaytestDefine</code>, <code>OffDefine</code></td><td>Constants</td></tr>
 </tbody></table></div>
@@ -100,7 +101,7 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 <p><code>RunRecorder</code> (<code>ProvingGround.Runs</code>): <code>Start(label, preset)</code> (false if it couldn't start, such as a preset that didn't load), <code>End(outcome)</code> (returns the saved record), <code>BeginBatch(name)</code>, <code>EndBatch()</code>, <code>LoadAll()</code> (newest first), <code>IsRunning</code>, <code>CurrentId</code>, <code>CurrentLabel</code>, <code>Elapsed</code>, <code>Batch</code>, <code>LastRun</code>, <code>LastMessage</code>, <code>AutoStartOnSceneLoad</code>, <code>Directory</code>, <code>Folder</code>.</p>
 <p><code>RunRecord</code>, one saved run: <code>Id</code>, <code>Label</code>, <code>Batch</code>, <code>Preset</code>, <code>PresetModified</code>, <code>StartedBy</code>, <code>Outcome</code>, <code>StartedUtc</code>, <code>Duration</code>, <code>SettingsAtStart</code>, <code>SettingsAtEnd</code>, <code>SettingAtStart(key)</code>, <code>Changes</code>, <code>Counters</code>, <code>CounterValue(name)</code>, <code>Timers</code>, <code>Events</code>, <code>Performance</code>, and the build identity (<code>Build</code>, <code>UnityVersion</code>, <code>Platform</code>, <code>Scene</code>, <code>Kind</code>, <code>SessionId</code>). Its entries are <code>RunSetting</code>, <code>RunChange</code>, <code>RunCount</code>, <code>RunTiming</code>, <code>RunEvent</code> and <code>RunPerformance</code>. <code>FormatVersion</code> is the JSON format's version.</p>
 <p><code>RunComparison.Compare(records)</code>: <code>Groups</code> (one <code>RunGroup</code> per label: <code>Label</code>, <code>Runs</code>, <code>Presets</code>, <code>Batches</code>), <code>Outcomes</code> and <code>Settings</code> (rows of <code>RunComparisonRow</code>: <code>Name</code>, <code>Cells</code>, <code>Stats</code> with each group's <code>Mean</code>, <code>Min</code>, <code>Max</code> and <code>Runs</code>), <code>RunCount</code>, <code>SameSettings</code>, and <code>ToText()</code>.</p>
-<footer>Proving Ground 1.0.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
+<footer>Proving Ground 1.1.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
 </main>
 </div>
 </body>
