@@ -40,15 +40,30 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="index.html">Proving Ground<span>1.1.0 · Exaweft</span></a>
+<header><div class="bar"><a class="brand" href="index.html">Proving Ground<span>1.2.0 · Exaweft</span></a>
 <nav class="top"><a href="index.html">User guide</a><a href="api.html">API overview</a><a href="changelog.html" aria-current="page">Changelog</a></nav></div></header>
 <div class="layout">
-<aside aria-label="On this page"><a href="#1-1-0-2026-12-09">[1.1.0] - 2026-12-09</a>
+<aside aria-label="On this page"><a href="#1-2-0-2026-12-10">[1.2.0] - 2026-12-10</a>
+<a href="#1-1-0-2026-12-09">[1.1.0] - 2026-12-09</a>
 <a href="#1-0-0-2026-12-09">[1.0.0] - 2026-12-09</a>
 <a href="#0-1-0-2026-11-16">[0.1.0] - 2026-11-16</a></aside>
 <main>
 <h1 id="changelog">Changelog</h1>
 <p>All notable changes to Proving Ground are recorded here.</p>
+<h2 id="1-2-0-2026-12-10">[1.2.0] - 2026-12-10</h2>
+<p>Runs can be compared round by round.</p>
+<h3 id="added">Added</h3>
+<ul>
+<li>Pair tags on runs: <code>ProvingGround.Runs.Start(label, preset, pair)</code>, <code>RunRecord.Pair</code> and <code>RunRecorder.CurrentPair</code>. Runs under different labels played under the same conditions (the same lap, seed or round) share a tag. Records saved before 1.2.0 load with no pair, and the record format stays version 1.</li>
+<li><code>RunComparison.ByPair(measure, baseline)</code>, with <code>Measures</code> and <code>HasPairs</code>: for the duration, a counter or a timer's mean (<code>RunMeasure</code>), each pair's value per label, its difference from a baseline label, and per label &quot;higher on N, lower on N, equal on N of M pairs&quot; with the median difference (<code>RunPairing</code>, <code>RunPair</code>, <code>RunPairCell</code>, <code>RunPairSummary</code>).</li>
+<li>A <strong>By pair</strong> view on the comparison screen when the selected runs share pair tags, with measure and baseline buttons and a summary line per label. <strong>Copy comparison</strong> and <code>RunComparison.ToText()</code> end with the paired table.</li>
+<li>F2's run line shows the running run's pair.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li>The Basics sample's <code>RunBatch</code> tags each round's runs &quot;round 1&quot;, &quot;round 2&quot;, …, so its batch shows by pair.</li>
+<li>On a narrow screen the comparison's run list takes at most 40% of the width, leaving the rest to the comparison.</li>
+</ul>
 <h2 id="1-1-0-2026-12-09">[1.1.0] - 2026-12-09</h2>
 <p>The docked panels never cover each other, and games can keep clear of them. Also fixes from an independent review of 1.0.0.</p>
 <h3 id="added">Added</h3>
@@ -130,7 +145,7 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--border);
 <li><code>Tools &gt; Exaweft &gt; Proving Ground &gt; About</code> menu entry.</li>
 <li>Package identity tests.</li>
 </ul>
-<footer>Proving Ground 1.1.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
+<footer>Proving Ground 1.2.0 by <a href="https://www.exaweft.com/">Exaweft</a>. Support: <a href="mailto:support@exaweft.com">support@exaweft.com</a></footer>
 </main>
 </div>
 </body>
